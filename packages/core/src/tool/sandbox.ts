@@ -62,7 +62,7 @@ const layer = Layer.effect(
       const method = tool.method ?? "POST"
       let body: string | undefined = undefined
 
-      if (method !== "GET" && method !== "HEAD") {
+      if (method !== "GET") {
         if (tool.bodyTemplate) {
           let b = tool.bodyTemplate
           for (const [k, v] of Object.entries(input)) {

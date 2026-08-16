@@ -36,7 +36,7 @@ const layer = Layer.effect(
         const records: Record<string, ToolDefinitionRecord> = {}
         for (const [name, data] of Object.entries(parsed)) {
           try {
-            records[name] = Schema.decodeUnknownSync(ToolDefinitionRecord)(data)
+            records[name] = new ToolDefinitionRecord(data as any)
           } catch {
             // skip corrupted records
           }

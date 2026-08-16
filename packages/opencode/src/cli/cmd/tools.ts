@@ -117,14 +117,18 @@ export const ToolsCommand = effectCmd({
 
     if (sub === "enable") {
       if (!args.name) return yield* fail("Please specify a tool name: openagent tools enable <name>")
-      yield* store.setEnabled(args.name, true)
+      const record = yield* store.get(args.name)
+      if (!record) return yield* fail(`Tool "${args.name}" not found in dynamic registry.`)
+      yield* store.setEnabled(args.name, true).pipe(Effect.orDie)
       UI.println(UI.Style.TEXT_SUCCESS_BOLD + `Tool "${args.name}" enabled.` + UI.Style.TEXT_NORMAL)
       return
     }
 
     if (sub === "disable") {
       if (!args.name) return yield* fail("Please specify a tool name: openagent tools disable <name>")
-      yield* store.setEnabled(args.name, false)
+      const record = yield* store.get(args.name)
+      if (!record) return yield* fail(`Tool "${args.name}" not found in dynamic registry.`)
+      yield* store.setEnabled(args.name, false).pipe(Effect.orDie)
       UI.println(UI.Style.TEXT_SUCCESS_BOLD + `Tool "${args.name}" disabled.` + UI.Style.TEXT_NORMAL)
       return
     }
