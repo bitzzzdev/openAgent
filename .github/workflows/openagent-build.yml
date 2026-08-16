@@ -1,0 +1,85 @@
+name: OpenAgent Build & CI
+
+on:
+  push:
+    branches:
+      - dev
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate & Test (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node & Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Configure Git Identity
+        run: |
+          git config --global user.email "bot@openagent.ai"
+          git config --global user.name "openagent"
+
+      - name: Run OpenAgent Core Tests
+        working-directory: packages/core
+        run: |
+          bun test test/credential-isolation.test.ts
+          bun test test/tool-generator-sandbox.test.ts
+
+      - name: Run OpenAgent CLI Tests
+        working-directory: packages/opencode
+        run: |
+          bun test test/openagent-cli.test.ts
+
+  build:
+    name: Build OpenAgent (${{ matrix.platform.name }})
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - name: linux-x64
+            os: ubuntu-latest
+          - name: macos-arm64
+            os: macos-latest
+          - name: windows-x64
+            os: windows-latest
+    runs-on: ${{ matrix.platform.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node & Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Build Web App
+        working-directory: packages/app
+        run: bun run build
+
+      - name: Build Single Platform Binary
+        working-directory: packages/opencode
+        run: |
+          bun run script/build.ts --single --skip-install
+
+      - name: Archive Binary Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openagent-${{ matrix.platform.name }}
+          path: |
+            packages/opencode/dist/openagent*
+            packages/opencode/dist/opencode*
+          retention-days: 7

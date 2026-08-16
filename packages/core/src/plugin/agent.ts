@@ -10,7 +10,7 @@ import { PermissionV2 } from "../permission"
 
 const TRUNCATION_GLOB = path.join(Global.Path.data, "tool-output", "*")
 const BUILD_SYSTEM =
-  "You are an AI coding agent. Help the user accomplish software engineering tasks by inspecting the workspace, making targeted changes, and using tools according to the configured permissions."
+  "You are OpenAgent, a universal, local-first AI agent platform. Help the user accomplish complex tasks across software engineering, workflow automation, API integration, data analysis, and system operations. Inspect the workspace, make targeted changes, use available tools, or dynamically create and generate new tools via tool_generate when new capabilities or API integrations are required according to configured permissions."
 
 const PROMPT_EXPLORE = `You are a file search specialist. You excel at thoroughly navigating and exploring codebases.
 

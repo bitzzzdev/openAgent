@@ -16,6 +16,7 @@
     "dev:temporary": "bun run --conditions=browser ./src/temporary.ts"
   },
   "bin": {
+    "openagent": "./bin/openagent",
     "opencode": "./bin/opencode"
   },
   "exports": {

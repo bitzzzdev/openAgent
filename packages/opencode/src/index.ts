@@ -28,13 +28,15 @@ import { SessionCommand } from "./cli/cmd/session"
 import { DbCommand } from "./cli/cmd/db"
 import { errorMessage } from "./util/error"
 import { PluginCommand } from "./cli/cmd/plug"
+import { ToolsCommand } from "./cli/cmd/tools"
+import { CredentialsCommand } from "./cli/cmd/credentials"
 import { Heap } from "./cli/heap"
 
 const args = hideBin(process.argv)
 
 function show(out: string) {
   const text = out.trimStart()
-  if (!text.startsWith("opencode ")) {
+  if (!text.startsWith("openagent ") && !text.startsWith("opencode ")) {
     process.stderr.write(UI.logo() + EOL + EOL)
     process.stderr.write(text + EOL)
     return
@@ -44,7 +46,7 @@ function show(out: string) {
 
 const cli = yargs(args)
   .parserConfiguration({ "populate--": true })
-  .scriptName("opencode")
+  .scriptName("openagent")
   .wrap(100)
   .help("help", "show help")
   .alias("help", "h")
@@ -64,16 +66,25 @@ const cli = yargs(args)
     type: "boolean",
   })
   .middleware(async (opts) => {
-    if (opts.printLogs) process.env.OPENCODE_PRINT_LOGS = "1"
-    if (opts.logLevel) process.env.OPENCODE_LOG_LEVEL = opts.logLevel
+    if (opts.printLogs) {
+      process.env.OPENAGENT_PRINT_LOGS = "1"
+      process.env.OPENCODE_PRINT_LOGS = "1"
+    }
+    if (opts.logLevel) {
+      process.env.OPENAGENT_LOG_LEVEL = opts.logLevel
+      process.env.OPENCODE_LOG_LEVEL = opts.logLevel
+    }
     if (opts.pure) {
+      process.env.OPENAGENT_PURE = "1"
       process.env.OPENCODE_PURE = "1"
     }
 
     Heap.start()
 
     process.env.AGENT = "1"
+    process.env.OPENAGENT = "1"
     process.env.OPENCODE = "1"
+    process.env.OPENAGENT_PID = String(process.pid)
     process.env.OPENCODE_PID = String(process.pid)
   })
   .usage("")
@@ -100,6 +111,8 @@ const cli = yargs(args)
   .command(PrCommand)
   .command(SessionCommand)
   .command(PluginCommand)
+  .command(ToolsCommand)
+  .command(CredentialsCommand)
   .command(DbCommand)
   .fail((msg, err) => {
     if (
